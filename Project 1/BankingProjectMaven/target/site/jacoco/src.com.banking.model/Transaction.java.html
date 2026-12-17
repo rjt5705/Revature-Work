@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Transaction.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BankingProjectMaven</a> &gt; <a href="index.source.html" class="el_package">src.com.banking.model</a> &gt; <span class="el_source">Transaction.java</span></div><h1>Transaction.java</h1><pre class="source lang-java linenums">package src.com.banking.model;
+
+import java.time.LocalDateTime;
+
+public class Transaction {
+	private int transaction_id;
+	private long account_number;
+	private String transaction_type;
+	private double amount;
+	private String transaction_reference;
+	private LocalDateTime transaction_date;
+	
+	public Transaction(int transaction_id, long account_number, String transaction_type, double amount,
+			String transaction_reference, LocalDateTime transaction_date) {
+<span class="fc" id="L15">		super();</span>
+<span class="fc" id="L16">		this.transaction_id = transaction_id;</span>
+<span class="fc" id="L17">		this.account_number = account_number;</span>
+<span class="fc" id="L18">		this.transaction_type = transaction_type;</span>
+<span class="fc" id="L19">		this.amount = amount;</span>
+<span class="fc" id="L20">		this.transaction_reference = transaction_reference;</span>
+<span class="fc" id="L21">		this.transaction_date = transaction_date;</span>
+<span class="fc" id="L22">	}</span>
+
+	public int getTransaction_id() {
+<span class="fc" id="L25">		return transaction_id;</span>
+	}
+
+	public void setTransaction_id(int transaction_id) {
+<span class="nc" id="L29">		this.transaction_id = transaction_id;</span>
+<span class="nc" id="L30">	}</span>
+
+	public long getAccount_number() {
+<span class="nc" id="L33">		return account_number;</span>
+	}
+
+	public void setAccount_number(long account_number) {
+<span class="nc" id="L37">		this.account_number = account_number;</span>
+<span class="nc" id="L38">	}</span>
+
+	public String getTransaction_type() {
+<span class="nc" id="L41">		return transaction_type;</span>
+	}
+
+	public void setTransaction_type(String transaction_type) {
+<span class="nc" id="L45">		this.transaction_type = transaction_type;</span>
+<span class="nc" id="L46">	}</span>
+
+	public double getAmount() {
+<span class="fc" id="L49">		return amount;</span>
+	}
+
+	public void setAmount(double amount) {
+<span class="nc" id="L53">		this.amount = amount;</span>
+<span class="nc" id="L54">	}</span>
+
+	public String getTransaction_reference() {
+<span class="nc" id="L57">		return transaction_reference;</span>
+	}
+
+	public void setTransaction_reference(String transaction_reference) {
+<span class="nc" id="L61">		this.transaction_reference = transaction_reference;</span>
+<span class="nc" id="L62">	}</span>
+
+	public LocalDateTime getTransaction_date() {
+<span class="nc" id="L65">		return transaction_date;</span>
+	}
+
+	public void setTransaction_date(LocalDateTime transaction_date) {
+<span class="nc" id="L69">		this.transaction_date = transaction_date;</span>
+<span class="nc" id="L70">	}</span>
+
+	@Override
+	public String toString() {
+<span class="nc" id="L74">		return &quot;Transaction [transaction_id=&quot; + transaction_id + &quot;, account_number=&quot; + account_number</span>
+				+ &quot;, transaction_type=&quot; + transaction_type + &quot;, amount=&quot; + amount + &quot;, transaction_reference=&quot;
+				+ transaction_reference + &quot;, transaction_date=&quot; + transaction_date + &quot;]&quot;;
+	}
+	
+	
+	
+	
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

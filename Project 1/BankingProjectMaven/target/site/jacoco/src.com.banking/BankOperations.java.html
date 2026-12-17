@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankOperations.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">BankingProjectMaven</a> &gt; <a href="index.source.html" class="el_package">src.com.banking</a> &gt; <span class="el_source">BankOperations.java</span></div><h1>BankOperations.java</h1><pre class="source lang-java linenums">package src.com.banking;
+
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.sql.Date;
+import java.util.List;
+import java.sql.Statement;
+
+import src.com.banking.database.DBConnection;
+import src.com.banking.exception.InsufficientBalanceException;
+import src.com.banking.exception.InvalidAccountException;
+import src.com.banking.model.Account;
+import src.com.banking.model.CurrentAccount;
+import src.com.banking.model.Customer;
+import src.com.banking.model.SavingsAccount;
+import src.com.banking.model.Transaction;
+import src.com.banking.operations.BankingOperations;
+import src.com.banking.utility.AccountNumberGenerator;
+import src.com.banking.utility.ValidationUtility;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
+<span class="fc" id="L30">public class BankOperations implements BankingOperations {</span>
+<span class="fc" id="L31">	private static final Logger LOGGER = LoggerFactory.getLogger(BankOperations.class);</span>
+
+	private static String maskAccount(long accountNumber) {
+<span class="fc" id="L34">		String value = Long.toString(accountNumber);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">		return value.length() &lt;= 4 ? &quot;****&quot; : &quot;****&quot; + value.substring(value.length() - 4);</span>
+	}
+
+	@Override
+	public Customer createCustomer(String customer_name, String email, String phone) throws IllegalArgumentException, SQLException {	
+<span class="fc" id="L40">		String sql = &quot;INSERT INTO customers (customer_name, email, phone) VALUES (?, ?, ?)&quot;;</span>
+		try (
+<span class="fc" id="L42">			Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L43">			PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);		</span>
+		) {
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">			if(!ValidationUtility.isValidEmail(email)) throw new IllegalArgumentException(&quot;Invalid Email Address&quot;);	</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">			if(!ValidationUtility.isValidPhone(phone)) throw new IllegalArgumentException(&quot;Invalid Phone Number&quot;);	</span>
+			
+<span class="fc" id="L48">			stmt.setString(1, customer_name);</span>
+<span class="fc" id="L49">			stmt.setString(2, email);</span>
+<span class="fc" id="L50">			stmt.setString(3, phone);</span>
+			
+<span class="fc" id="L52">			int rowsAffected = stmt.executeUpdate();</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">			if (rowsAffected != 1) {</span>
+<span class="nc" id="L54">			    throw new SQLException(&quot;Failed to create customer.&quot;);</span>
+			} else {
+<span class="fc" id="L56">				try (ResultSet keys = stmt.getGeneratedKeys()) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">                    if (keys.next()) {</span>
+<span class="fc" id="L58">						int customerId = keys.getInt(1);</span>
+<span class="fc" id="L59">						LOGGER.info(&quot;Customer created successfully (customerId={})&quot;, customerId);</span>
+<span class="fc" id="L60">						return new Customer(customerId, customer_name, email, phone);</span>
+					}
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">                }</span>
+<span class="fc" id="L63">				throw new SQLException(&quot;Customer created, but generated ID was not returned.&quot;);</span>
+			}	
+<span class="fc" id="L65">		} catch (SQLException e) {</span>
+<span class="fc" id="L66">			LOGGER.error(&quot;Unable to create customer&quot;, e);</span>
+<span class="fc" id="L67">			throw e;</span>
+		}
+	}
+
+	@Override
+	public Account createAccount(int customer_id, String accountType) throws SQLException, InvalidAccountException {
+		//Check if customer exists
+<span class="fc" id="L74">		 String sql = &quot;INSERT INTO accounts (account_number, customer_id, account_type, balance, created_date) VALUES (?,?, ?, ?, ?)&quot;;</span>
+		 try (
+<span class="fc" id="L76">				Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L77">				PreparedStatement stmt = conn.prepareStatement(sql);		</span>
+			) {
+<span class="fc" id="L79">			 Customer customer = viewCustomer(customer_id); //Check customer exists</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">			 if(customer == null)  throw new IllegalArgumentException(&quot;Customer does not exist.&quot;);	</span>
+			 
+			 //Check if Current or Savings
+<span class="fc" id="L83">			 accountType = accountType.trim().toUpperCase();</span>
+<span class="pc bpc" id="L84" title="1 of 4 branches missed.">			 if (!accountType.equals(&quot;SAVINGS&quot;) &amp;&amp; !accountType.equals(&quot;CURRENT&quot;)) {</span>
+<span class="fc" id="L85">			     throw new IllegalArgumentException(&quot;Invalid account type.&quot;);</span>
+			 }
+	        
+<span class="fc" id="L88">			 long account_number = AccountNumberGenerator.generateAccountNumber();</span>
+<span class="fc" id="L89">			 LocalDate now = LocalDate.now();</span>
+			
+<span class="fc" id="L91">			 stmt.setLong(1, account_number);</span>
+<span class="fc" id="L92">			 stmt.setInt(2, customer_id);</span>
+<span class="fc" id="L93">			 stmt.setString(3, accountType); //Handle Current or Savings</span>
+<span class="fc" id="L94">			 stmt.setBigDecimal(4, BigDecimal.ZERO);</span>
+<span class="fc" id="L95">			 stmt.setDate(5, Date.valueOf(now));</span>
+			 
+<span class="fc" id="L97">			 int rowsAffected = stmt.executeUpdate();</span>
+
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">			 if(rowsAffected != 1) {</span>
+<span class="nc" id="L100">				 throw new SQLException(&quot;Failed to create account.&quot;);</span>
+			 }
+<span class="fc" id="L102">			 LOGGER.info(&quot;{} account created successfully for customerId={} (account={})&quot;, accountType, customer_id, maskAccount(account_number));</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">			 return (accountType.toUpperCase().equals(&quot;SAVINGS&quot;)) ? </span>
+<span class="fc" id="L104">					 new SavingsAccount(account_number ,customer_id, 0, now) : </span>
+<span class="pc" id="L105">					 new CurrentAccount(account_number, customer_id, 0, now);</span>
+			 
+			 
+<span class="nc" id="L108">		 } catch(SQLException e) {</span>
+<span class="nc" id="L109">			 LOGGER.error(&quot;Unable to create account for customerId={}&quot;, customer_id, e);</span>
+<span class="nc" id="L110">			 throw e;</span>
+		 }
+	}
+
+	@Override
+	public Customer viewCustomer(int customer_id) throws SQLException {
+<span class="fc" id="L116">		String sql = &quot;SELECT customer_id, customer_name, email, phone FROM customers WHERE customer_id = ?&quot;;</span>
+		try (
+<span class="fc" id="L118">				Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L119">		        PreparedStatement stmt = conn.prepareStatement(sql);</span>
+    		) {
+	            
+<span class="fc" id="L122">	            stmt.setInt(1, customer_id);</span>
+	            
+<span class="fc" id="L124">	            try (ResultSet rs = stmt.executeQuery()) {</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">	                if (rs.next()) {</span>
+<span class="fc" id="L126">									LOGGER.debug(&quot;Customer retrieved successfully (customerId={})&quot;, customer_id);</span>
+<span class="fc" id="L127">									return new Customer(rs.getInt(&quot;customer_id&quot;), rs.getString(&quot;customer_name&quot;), rs.getString(&quot;email&quot;), rs.getString(&quot;phone&quot;));</span>
+	                }
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">	            }</span>
+<span class="pc bpc" id="L130" title="2 of 4 branches missed.">	        } catch (SQLException e) {</span>
+<span class="nc" id="L131">	            LOGGER.error(&quot;Unable to retrieve customer (customerId={})&quot;, customer_id, e);</span>
+<span class="nc" id="L132">	            throw e;</span>
+<span class="fc" id="L133">	        }</span>
+<span class="fc" id="L134">		return null;</span>
+	}
+
+	@Override
+	public Account viewAccount(long account_number) throws InvalidAccountException, SQLException {
+<span class="fc" id="L139">		String sql = &quot;SELECT account_number, customer_id, account_type, balance, created_date FROM accounts WHERE account_number = ?&quot;;</span>
+		try (
+<span class="fc" id="L141">				Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L142">		        PreparedStatement stmt = conn.prepareStatement(sql);</span>
+    		) {
+			
+<span class="fc" id="L145">			stmt.setLong(1, account_number);</span>
+			
+<span class="fc" id="L147">			try (ResultSet rs = stmt.executeQuery()) {</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                if (rs.next()) {</span>
+<span class="fc" id="L149">                    String type = rs.getString(&quot;account_type&quot;);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">                    Account acc = type.equalsIgnoreCase(&quot;SAVINGS&quot;)</span>
+<span class="fc" id="L151">                            ? new SavingsAccount(rs.getLong(&quot;account_number&quot;), rs.getInt(&quot;customer_id&quot;), rs.getBigDecimal(&quot;balance&quot;).doubleValue(), rs.getDate(&quot;created_date&quot;).toLocalDate())</span>
+<span class="fc" id="L152">                            : new CurrentAccount(rs.getLong(&quot;account_number&quot;), rs.getInt(&quot;customer_id&quot;), rs.getBigDecimal(&quot;balance&quot;).doubleValue(), rs.getDate(&quot;created_date&quot;).toLocalDate());</span>
+<span class="fc" id="L153">					LOGGER.debug(&quot;Account retrieved successfully (account={})&quot;, maskAccount(account_number));</span>
+<span class="fc" id="L154">                    return acc;</span>
+                }
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">            }</span>
+<span class="pc bpc" id="L157" title="2 of 4 branches missed.">		} catch (SQLException e) {</span>
+<span class="nc" id="L158">			LOGGER.error(&quot;Unable to retrieve account (account={})&quot;, maskAccount(account_number), e);</span>
+<span class="nc" id="L159">			throw e;</span>
+<span class="fc" id="L160">        }</span>
+<span class="fc" id="L161">	LOGGER.warn(&quot;Account not found (account={})&quot;, maskAccount(account_number));</span>
+<span class="fc" id="L162">		throw new InvalidAccountException(&quot;Account not found: &quot; + account_number);</span>
+	}
+
+	@Override
+	public void deposit(long account_number, double amount) throws SQLException, InvalidAccountException, IllegalArgumentException{
+<span class="fc" id="L167">		String sql = &quot;UPDATE accounts SET balance = balance + ? WHERE account_number = ?&quot;;</span>
+<span class="fc" id="L168">		String transactionSql = &quot;INSERT INTO transactions (account_number, transaction_type, amount, transaction_ref, transaction_date) VALUES (?, ?, ?, ?, ?)&quot;;</span>
+		try (
+<span class="fc" id="L170">				Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L171">		        PreparedStatement stmt = conn.prepareStatement(sql);</span>
+<span class="fc" id="L172">				PreparedStatement transactionStmt = conn.prepareStatement(transactionSql);</span>
+				
+    		) {
+			
+<span class="fc" id="L176">			viewAccount(account_number);</span>
+			
+<span class="fc bfc" id="L178" title="All 2 branches covered.">			if(amount &lt;= 0) throw new IllegalArgumentException(&quot;Deposit amount must be greater than zero&quot;);</span>
+				
+<span class="fc" id="L180">			conn.setAutoCommit(false);</span>
+			try {
+<span class="fc" id="L182">				stmt.setBigDecimal(1, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L183">				stmt.setLong(2, account_number);</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">				if (stmt.executeUpdate() != 1) {</span>
+<span class="fc" id="L185">				    throw new InvalidAccountException(&quot;Account is not found.&quot;);</span>
+				}
+				
+<span class="fc" id="L188">				transactionStmt.setLong(1, account_number);</span>
+<span class="fc" id="L189">				transactionStmt.setString(2, &quot;DEPOSIT&quot;);</span>
+<span class="fc" id="L190">				transactionStmt.setBigDecimal(3, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L191">				transactionStmt.setNull(4, java.sql.Types.VARCHAR);</span>
+<span class="fc" id="L192">				transactionStmt.setTimestamp(5, Timestamp.valueOf(LocalDateTime.now()));</span>
+<span class="fc" id="L193">	            transactionStmt.executeUpdate();</span>
+	            
+<span class="fc" id="L195">	            conn.commit();</span>
+<span class="fc" id="L196">				LOGGER.info(&quot;Deposit completed successfully (account={})&quot;, maskAccount(account_number));</span>
+<span class="fc" id="L197">			} catch(SQLException | InvalidAccountException e) {</span>
+<span class="fc" id="L198">				conn.rollback();</span>
+<span class="fc" id="L199">				LOGGER.error(&quot;Deposit failed; transaction rolled back (account={})&quot;, maskAccount(account_number), e);</span>
+<span class="fc" id="L200">				throw e;</span>
+<span class="fc" id="L201">			}</span>
+<span class="fc" id="L202">        } catch (SQLException | InvalidAccountException e) {</span>
+<span class="fc" id="L203">	  LOGGER.error(&quot;Deposit operation failed (account={})&quot;, maskAccount(account_number), e);</span>
+<span class="fc" id="L204">        	throw e;</span>
+<span class="fc" id="L205">        }</span>
+		
+<span class="fc" id="L207">	}</span>
+
+	@Override
+	public void withdraw(long account_number, double amount) throws SQLException, InvalidAccountException, IllegalArgumentException, InsufficientBalanceException {
+		//Check account exists and that amount doesnt exceed balance
+<span class="fc" id="L212">		String sql = &quot;UPDATE accounts SET balance = balance - ? WHERE account_number = ? AND balance - ? &gt;= ?&quot;;</span>
+<span class="fc" id="L213">		String transactionSql = &quot;INSERT INTO transactions (account_number, transaction_type, amount, transaction_ref, transaction_date) VALUES (?, ?, ?, ?, ?)&quot;;</span>
+		
+		try (
+<span class="fc" id="L216">				Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L217">				PreparedStatement stmt = conn.prepareStatement(sql);</span>
+<span class="fc" id="L218">				PreparedStatement transactionStmt = conn.prepareStatement(transactionSql);</span>
+			) {
+			
+<span class="fc" id="L221">				Account acc = viewAccount(account_number);</span>
+<span class="fc" id="L222">				double minBalance = acc.getMinBalance();</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">				if(amount &lt;= 0) throw new IllegalArgumentException(&quot;Withdrawal amount must be greater than zero.&quot;);</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">				if (acc.getBalance() - amount &lt; acc.getMinBalance()) throw new InsufficientBalanceException(&quot;Insufficient balance. Minimum Balance: &quot; + minBalance + &quot; Available: &quot; + acc.getBalance());</span>
+				
+				// Start Transaction
+<span class="fc" id="L227">				conn.setAutoCommit(false);</span>
+				try {
+<span class="fc" id="L229">					stmt.setBigDecimal(1, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L230">					stmt.setLong(2, account_number);</span>
+<span class="fc" id="L231">					stmt.setBigDecimal(3, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L232">					stmt.setBigDecimal(4, BigDecimal.valueOf(minBalance));</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">					if (stmt.executeUpdate() != 1) throw new InsufficientBalanceException(&quot;Insufficient balance or minimum balance requirement not met.&quot;);</span>
+
+					// Record Transaction
+<span class="fc" id="L236">					transactionStmt.setLong(1, account_number);</span>
+<span class="fc" id="L237">					transactionStmt.setString(2, &quot;WITHDRAWAL&quot;);</span>
+<span class="fc" id="L238">					transactionStmt.setBigDecimal(3, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L239">					transactionStmt.setNull(4, java.sql.Types.VARCHAR); // Null reference for withdrawal</span>
+<span class="fc" id="L240">					transactionStmt.setTimestamp(5, Timestamp.valueOf(LocalDateTime.now()));</span>
+<span class="fc" id="L241">					transactionStmt.executeUpdate();</span>
+
+<span class="fc" id="L243">					conn.commit();</span>
+<span class="fc" id="L244">					LOGGER.info(&quot;Withdrawal completed successfully (account={})&quot;, maskAccount(account_number));</span>
+<span class="nc" id="L245">				} catch (SQLException | InsufficientBalanceException e) {</span>
+<span class="nc" id="L246">					conn.rollback();</span>
+<span class="nc" id="L247">					LOGGER.warn(&quot;Withdrawal failed; transaction rolled back (account={})&quot;, maskAccount(account_number), e);</span>
+<span class="nc" id="L248">					throw e;</span>
+<span class="fc" id="L249">				}</span>
+<span class="nc" id="L250">			} catch (SQLException e) {</span>
+<span class="nc" id="L251">				throw e;</span>
+<span class="fc" id="L252">			}</span>
+		
+<span class="fc" id="L254">	}</span>
+
+	@Override
+	public double checkBalance(long account_number) throws InvalidAccountException, SQLException {
+<span class="fc" id="L258">	    Account acc = viewAccount(account_number);</span>
+<span class="fc" id="L259">	    LOGGER.debug(&quot;Balance retrieved successfully (account={})&quot;, maskAccount(account_number));</span>
+<span class="fc" id="L260">	    return acc.getBalance();</span>
+	}
+
+	@Override
+	public void transfer(long from_account_number, long to_account_number, double amount) throws IllegalArgumentException, InvalidAccountException, InsufficientBalanceException, SQLException {
+		//Check both accounts exist, amount doesnt exceed balance
+		
+<span class="fc" id="L267">		String debitSql = &quot;UPDATE accounts SET balance = balance - ? WHERE account_number = ? AND balance - ? &gt;= ?&quot;;</span>
+<span class="fc" id="L268">		String creditSql = &quot;UPDATE accounts SET balance = balance + ? WHERE account_number = ?&quot;;</span>
+<span class="fc" id="L269">		String transactionSql = &quot;INSERT INTO transactions (account_number, transaction_type, amount, transaction_ref, transaction_date) VALUES (?, ?, ?, ?, ?)&quot;;</span>
+		
+<span class="fc bfc" id="L271" title="All 2 branches covered.">		if (from_account_number == to_account_number) throw new IllegalArgumentException(&quot;Sender and Reciever are the same account!&quot;);</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">		if(amount &lt;= 0) throw new IllegalArgumentException(&quot;Amount must be greater than 0&quot;);</span>
+		
+<span class="fc" id="L274">		Account fromAcc = viewAccount(from_account_number);</span>
+<span class="fc" id="L275">		Account toAcc = viewAccount(to_account_number);</span>
+<span class="pc bpc" id="L276" title="2 of 4 branches missed.">		if (fromAcc == null || toAcc == null) throw new InvalidAccountException(&quot;Account not found&quot;);</span>
+		
+<span class="fc" id="L278">		double minBalance = fromAcc.getMinBalance();</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">		if (fromAcc.getBalance() - amount &lt; minBalance) throw new InsufficientBalanceException(&quot;Insufficient balance in sender account. Available: &quot; + fromAcc.getBalance());</span>
+		
+		
+<span class="fc" id="L282">		String ref = &quot;TRF-&quot; + java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase();</span>
+		
+<span class="fc" id="L284">		try (Connection conn = DBConnection.getConnection()) {</span>
+			// Start Transaction
+<span class="fc" id="L286">			conn.setAutoCommit(false);</span>
+
+			try (
+<span class="fc" id="L289">				PreparedStatement debitStmt = conn.prepareStatement(debitSql);</span>
+<span class="fc" id="L290">				PreparedStatement creditStmt = conn.prepareStatement(creditSql);</span>
+<span class="fc" id="L291">				PreparedStatement txStmt = conn.prepareStatement(transactionSql);</span>
+			) {
+				// Sender
+<span class="fc" id="L294">				debitStmt.setBigDecimal(1, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L295">				debitStmt.setLong(2, from_account_number);</span>
+<span class="fc" id="L296">				debitStmt.setBigDecimal(3, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L297">				debitStmt.setBigDecimal(4, BigDecimal.valueOf(minBalance));</span>
+<span class="pc bpc" id="L298" title="1 of 2 branches missed.">				if (debitStmt.executeUpdate() != 1) {</span>
+<span class="nc" id="L299">					throw new InsufficientBalanceException(&quot;Failed to debit sender account.&quot;);</span>
+				}
+
+				// Receiver
+<span class="fc" id="L303">				creditStmt.setBigDecimal(1, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L304">				creditStmt.setLong(2, to_account_number);</span>
+<span class="pc bpc" id="L305" title="1 of 2 branches missed.">				if (creditStmt.executeUpdate() != 1) {</span>
+<span class="nc" id="L306">					throw new RuntimeException(&quot;Failed to credit receiver account.&quot;);</span>
+				}
+
+				// Record Transaction for Sender
+<span class="fc" id="L310">				Timestamp now = Timestamp.valueOf(LocalDateTime.now());</span>
+<span class="fc" id="L311">				txStmt.setLong(1, from_account_number);</span>
+<span class="fc" id="L312">				txStmt.setString(2, &quot;TRANSFER&quot;);</span>
+<span class="fc" id="L313">				txStmt.setBigDecimal(3, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L314">				txStmt.setString(4, ref);</span>
+<span class="fc" id="L315">				txStmt.setTimestamp(5, now);</span>
+<span class="fc" id="L316">				txStmt.executeUpdate();</span>
+
+				// Record Transaction for Receiver
+<span class="fc" id="L319">				txStmt.setLong(1, to_account_number);</span>
+<span class="fc" id="L320">				txStmt.setString(2, &quot;TRANSFER&quot;);</span>
+<span class="fc" id="L321">				txStmt.setBigDecimal(3, BigDecimal.valueOf(amount));</span>
+<span class="fc" id="L322">				txStmt.setString(4, ref);</span>
+<span class="fc" id="L323">				txStmt.setTimestamp(5, now);</span>
+<span class="fc" id="L324">				txStmt.executeUpdate();</span>
+
+				// Commit
+<span class="fc" id="L327">				conn.commit();</span>
+<span class="fc" id="L328">				LOGGER.info(&quot;Transfer completed successfully (from={}, to={}, reference={})&quot;, maskAccount(from_account_number), maskAccount(to_account_number), ref);</span>
+
+<span class="nc" id="L330">			} catch (SQLException | RuntimeException | InsufficientBalanceException e) {</span>
+<span class="nc" id="L331">				conn.rollback(); // Undo everything if any step fails</span>
+<span class="nc" id="L332">				LOGGER.warn(&quot;Transfer failed; transaction rolled back (from={}, to={})&quot;, maskAccount(from_account_number), maskAccount(to_account_number), e);</span>
+<span class="nc" id="L333">				throw e;</span>
+			} finally {
+<span class="fc" id="L335">				conn.setAutoCommit(true);</span>
+			}
+
+<span class="nc" id="L338">		} catch (SQLException e) {</span>
+<span class="nc" id="L339">			LOGGER.error(&quot;Unable to complete transfer (from={}, to={})&quot;, maskAccount(from_account_number), maskAccount(to_account_number), e);</span>
+<span class="nc" id="L340">			throw e;</span>
+<span class="fc" id="L341">		}</span>
+		
+<span class="fc" id="L343">	}</span>
+
+	@Override
+	public List&lt;Transaction&gt; getTransactionHistory(long account_number) throws InvalidAccountException, SQLException {
+<span class="fc" id="L347">		String sql = &quot;SELECT transaction_id, account_number, transaction_type, amount, transaction_ref, transaction_date &quot; +</span>
+	             &quot;FROM transactions WHERE account_number = ? ORDER BY transaction_date DESC&quot;;
+<span class="fc" id="L349">		viewAccount(account_number);</span>
+<span class="fc" id="L350">		List&lt;Transaction&gt; transactions = new java.util.ArrayList&lt;&gt;();</span>
+		
+		try (
+<span class="fc" id="L353">				Connection conn = DBConnection.getConnection();</span>
+<span class="fc" id="L354">				PreparedStatement stmt = conn.prepareStatement(sql);</span>
+			) {
+<span class="fc" id="L356">				stmt.setLong(1, account_number);</span>
+<span class="fc" id="L357">				try (ResultSet rs = stmt.executeQuery()) {</span>
+<span class="fc bfc" id="L358" title="All 2 branches covered.">					while (rs.next()) {</span>
+<span class="fc" id="L359">						Transaction t = new Transaction(rs.getInt(&quot;transaction_id&quot;), </span>
+<span class="fc" id="L360">								rs.getLong(&quot;account_number&quot;), </span>
+<span class="fc" id="L361">								rs.getString(&quot;transaction_type&quot;), </span>
+<span class="fc" id="L362">								rs.getBigDecimal(&quot;amount&quot;).doubleValue(), </span>
+<span class="fc" id="L363">								rs.getString(&quot;transaction_ref&quot;), </span>
+<span class="fc" id="L364">								rs.getTimestamp(&quot;transaction_date&quot;).toLocalDateTime());</span>
+<span class="fc" id="L365">						transactions.add(t);</span>
+<span class="fc" id="L366">					}</span>
+				}
+<span class="nc" id="L368">			} catch (SQLException e) {</span>
+<span class="nc" id="L369">				LOGGER.error(&quot;Unable to retrieve transaction history (account={})&quot;, maskAccount(account_number), e);</span>
+<span class="nc" id="L370">				throw e;</span>
+<span class="fc" id="L371">			}</span>
+<span class="fc" id="L372">			LOGGER.info(&quot;Retrieved {} transaction(s) (account={})&quot;, transactions.size(), maskAccount(account_number));</span>
+<span class="fc" id="L373">			return transactions;</span>
+	}
+	
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

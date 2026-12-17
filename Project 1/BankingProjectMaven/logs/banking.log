@@ -1,0 +1,72 @@
+2026-12-16 17:22:12 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 17:22:19 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 17:29:10 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 17:31:32 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 17:31:47 WARN  [main] src.com.banking.Main - Menu operation failed
+2026-12-16 17:31:49 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 17:32:09 WARN  [main] src.com.banking.Main - Menu operation failed
+2026-12-16 17:32:18 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 17:33:43 INFO  [main] src.com.banking.BankOperations - Customer created successfully (customerId=4)
+2026-12-16 17:33:59 INFO  [main] src.com.banking.Main - Selected menu option 4
+2026-12-16 17:34:10 INFO  [main] src.com.banking.BankOperations - Deposit completed successfully (account=****1684)
+2026-12-16 17:34:12 INFO  [main] src.com.banking.Main - Selected menu option 8
+2026-12-16 17:34:13 INFO  [main] src.com.banking.BankOperations - Retrieved 3 transaction(s) (account=****1684)
+2026-12-16 17:45:14 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 17:45:22 INFO  [main] src.com.banking.Main - Selected menu option 6
+2026-12-16 17:45:30 INFO  [main] src.com.banking.Main - Selected menu option 3
+2026-12-16 17:45:40 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 17:45:49 WARN  [main] src.com.banking.Main - Menu operation failed
+2026-12-16 17:45:54 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 17:46:03 WARN  [main] src.com.banking.Main - Menu operation failed
+2026-12-16 17:46:05 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 17:46:16 INFO  [main] src.com.banking.BankOperations - Customer created successfully (customerId=5)
+2026-12-16 17:46:57 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 17:47:01 INFO  [main] src.com.banking.Main - Selected menu option 2
+2026-12-16 17:47:06 INFO  [main] src.com.banking.BankOperations - SAVINGS account created successfully for customerId=5 (account=****4086)
+2026-12-16 19:15:18 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 19:15:20 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 19:15:40 WARN  [main] src.com.banking.Main - Menu operation failed
+2026-12-16 19:15:42 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 19:15:56 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 19:15:57 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 19:16:28 INFO  [main] src.com.banking.BankOperations - Customer created successfully (customerId=1)
+2026-12-16 19:16:36 INFO  [main] src.com.banking.Main - Selected menu option 4
+2026-12-16 19:16:40 WARN  [main] src.com.banking.BankOperations - Account not found (account=****)
+2026-12-16 19:16:40 ERROR [main] src.com.banking.BankOperations - Deposit operation failed (account=****)
+src.com.banking.exception.InvalidAccountException: Account not found: 1
+	at src.com.banking.BankOperations.viewAccount(BankOperations.java:163)
+	at src.com.banking.BankOperations.deposit(BankOperations.java:177)
+	at src.com.banking.Main.doDeposit(Main.java:141)
+	at src.com.banking.Main.main(Main.java:42)
+2026-12-16 19:16:40 WARN  [main] src.com.banking.Main - Menu operation failed
+2026-12-16 19:16:46 INFO  [main] src.com.banking.Main - Selected menu option 2
+2026-12-16 19:16:49 INFO  [main] src.com.banking.BankOperations - CURRENT account created successfully for customerId=1 (account=****8461)
+2026-12-16 19:16:56 INFO  [main] src.com.banking.Main - Selected menu option 4
+2026-12-16 19:17:00 INFO  [main] src.com.banking.BankOperations - Deposit completed successfully (account=****8461)
+2026-12-16 19:17:05 INFO  [main] src.com.banking.Main - Selected menu option 3
+2026-12-16 19:22:08 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 19:24:54 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 19:24:55 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 19:25:01 INFO  [main] src.com.banking.Main - Banking application started
+2026-12-16 19:25:02 INFO  [main] src.com.banking.Main - Selected menu option 2
+2026-12-16 19:25:06 INFO  [main] src.com.banking.BankOperations - CURRENT account created successfully for customerId=1 (account=****1372)
+2026-12-16 19:25:17 INFO  [main] src.com.banking.Main - Selected menu option 4
+2026-12-16 19:25:19 INFO  [main] src.com.banking.BankOperations - Deposit completed successfully (account=****1372)
+2026-12-16 19:25:26 INFO  [main] src.com.banking.Main - Selected menu option 8
+2026-12-16 19:25:27 INFO  [main] src.com.banking.BankOperations - Retrieved 1 transaction(s) (account=****1372)
+2026-12-16 19:43:05 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 19:43:20 WARN  [main] src.com.banking.Main - Menu operation failed
+2026-12-16 19:43:25 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 19:43:34 WARN  [main] src.com.banking.Main - Menu operation failed
+2026-12-16 19:43:38 INFO  [main] src.com.banking.Main - Selected menu option 1
+2026-12-16 19:43:46 INFO  [main] src.com.banking.BankOperations - Customer created successfully (customerId=2)
+2026-12-16 19:43:52 INFO  [main] src.com.banking.Main - Selected menu option 2
+2026-12-16 19:44:05 INFO  [main] src.com.banking.BankOperations - CURRENT account created successfully for customerId=2 (account=****2004)
+2026-12-16 19:44:12 INFO  [main] src.com.banking.Main - Selected menu option 4
+2026-12-16 19:44:18 INFO  [main] src.com.banking.BankOperations - Deposit completed successfully (account=****2004)
+2026-12-16 19:44:23 INFO  [main] src.com.banking.Main - Selected menu option 7
+2026-12-16 19:44:50 INFO  [main] src.com.banking.BankOperations - Transfer completed successfully (from=****2004, to=****1372, reference=TRF-5E582078)
+2026-12-16 19:44:52 INFO  [main] src.com.banking.Main - Selected menu option 8
+2026-12-16 19:44:53 INFO  [main] src.com.banking.BankOperations - Retrieved 2 transaction(s) (account=****1372)
+2026-12-16 19:44:59 INFO  [main] src.com.banking.Main - Selected menu option 8
+2026-12-16 19:44:59 INFO  [main] src.com.banking.BankOperations - Retrieved 2 transaction(s) (account=****2004)
